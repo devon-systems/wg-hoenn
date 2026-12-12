@@ -13,6 +13,11 @@ in {
       publicKey = "hlCr60vW1aqMvWygmbjbXzCm1bEiJJ9ITVilD25+p2s=";
     };
 
+    fortree = {
+      address = "10.254.1.12";
+      publicKey = "29RtxCYyoSHJPia4cjsUNOokG0XCzsS7pnB71al4AiE=";
+    };
+
     sunnyshore = {
       address = "10.254.1.1";
       publicKey = "vinYIK2laJ19yVMlw6iB5lb9+wY8ZBrM+Y4nrBmMxxQ=";
