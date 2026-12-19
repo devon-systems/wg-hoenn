@@ -23,6 +23,10 @@ _: {
         (lib.fileset.fileFilter (file: file.hasExt "nix") ./.)
       ];
     };
+    scriptsSource = lib.fileset.toSource {
+      root = ../.;
+      fileset = ../scripts;
+    };
   in {
     checks.ci-policy =
       pkgs.runCommand "ci-policy" {
@@ -44,6 +48,15 @@ _: {
         cd ${astGrepSource}
         ast-grep test --config policy/ast-grep/sgconfig.yml --skip-snapshot-tests
         ast-grep scan --config policy/ast-grep/sgconfig.yml flake.nix network.nix modules nix
+        touch "$out"
+      '';
+
+    checks.scripts-typecheck =
+      pkgs.runCommand "scripts-typecheck" {
+        nativeBuildInputs = [pkgs.ty];
+      } ''
+        cd ${scriptsSource}
+        ty check --python-version 3.13 --python ${pkgs.python3}/bin/python scripts
         touch "$out"
       '';
   };
