@@ -118,11 +118,12 @@ in {
       assert check "Darwin hub key" ((builtins.head darwin.networking.wg-quick.interfaces.hoenn.peers).publicKey == network.nodes.${network.hub}.publicKey);
       assert check "Darwin resolver" (darwin.environment.etc."resolver/${network.domain}".text == "nameserver ${network.nodes.${network.hub}.address}");
         pkgs.runCommand "wg-hoenn-network-check" {
-          nativeBuildInputs = [pkgs.python3];
+          nativeBuildInputs = [pkgs.conftest];
           inventory = builtins.toJSON network;
           passAsFile = ["inventory"];
         } ''
-          python ${../tests/network.py} "$inventoryPath"
+          conftest verify --policy ${../policy/network}
+          conftest test --policy ${../policy/network} --parser json "$inventoryPath"
           touch "$out"
         '';
   };
