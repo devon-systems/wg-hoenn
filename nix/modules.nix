@@ -6,11 +6,11 @@
   config.flake = {
     lib.network = import ../network.nix;
     nixosModules = {
-      default = import ../modules/client.nix;
-      client = import ../modules/client.nix;
-      hub = import ../modules/hub.nix;
-      lan = import ../modules/lan.nix;
+      default = ../modules/client.nix;
+      client = ../modules/client.nix;
+      hub = ../modules/hub.nix;
+      lan = ../modules/lan.nix;
     };
-    darwinModules.default = import ../modules/darwin.nix;
+    darwinModules.default = ../modules/darwin.nix;
   };
 }

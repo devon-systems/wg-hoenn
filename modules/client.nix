@@ -7,6 +7,7 @@
   node = network.nodes.${config.wg-hoenn.nodeName};
   hub = network.nodes.${network.hub};
 in {
+  key = "wg-hoenn.nixosModules.client";
   imports = [./options.nix];
   assertions = [
     {

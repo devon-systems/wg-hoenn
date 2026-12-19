@@ -45,11 +45,30 @@
     (evaluate "mauville" {
       imports = [self.nixosModules.client self.nixosModules.lan];
     }).networking.wireguard.interfaces.hoenn;
+  lanOnly = (evaluate "mauville" self.nixosModules.lan).networking.wireguard.interfaces.hoenn;
+  dedupClient =
+    (evaluate "mauville" {
+      imports = [self.nixosModules.default self.nixosModules.client self.nixosModules.lan];
+    }).networking.wireguard.interfaces.hoenn;
+  dedupDarwin =
+    (inputs.nix-darwin.lib.darwinSystem {
+      modules = [
+        self.darwinModules.default
+        self.darwinModules.default
+        {
+          nixpkgs.hostPlatform = "aarch64-darwin";
+          networking.hostName = "verdanturf";
+          wg-hoenn.privateKeyFile = "/run/keys/hoenn";
+          system.stateVersion = 6;
+        }
+      ];
+    }).config;
   overriddenLan =
     (evaluate "petalburg" {
       imports = [self.nixosModules.client self.nixosModules.lan];
       networking.wireguard.interfaces.hoenn = {
         listenPort = 51822;
+        # Override the default fwMark set at normal priority by modules/lan.nix.
         fwMark = lib.mkForce "12345";
       };
     }).networking.wireguard.interfaces.hoenn;
@@ -95,6 +114,9 @@ in {
       assert check "LAN setup" (lib.hasInfix "rule add priority 5201 fwmark 51821 lookup main suppress_prefixlength 0" lan.postSetup);
       assert check "LAN cleanup" (lib.hasInfix "rule del priority 5201 fwmark 51821 lookup main suppress_prefixlength 0" lan.postShutdown);
       assert check "LAN overrides" (overriddenLan.listenPort == 51822 && lib.hasInfix "fwmark 12345" overriddenLan.postSetup && lib.hasInfix "fwmark 12345" overriddenLan.postShutdown);
+      assert check "LAN standalone imports client" (lanOnly.ips == ["${network.nodes.mauville.address}/${toString network.prefixLength}"] && lib.length lanOnly.peers == 1 && lib.hasInfix "resolvectl dns hoenn" lanOnly.postSetup && lib.hasInfix "rule add priority 5201 fwmark 51821" lanOnly.postSetup);
+      assert check "client module deduplicates" (lib.length dedupClient.peers == 1 && lib.length dedupClient.ips == 1);
+      assert check "Darwin module deduplicates" (lib.length dedupDarwin.networking.wg-quick.interfaces.hoenn.peers == 1);
       assert check "hub address" (hub.ips == ["${network.nodes.${network.hub}.address}/${toString network.prefixLength}"]);
       assert check "hub listen port" (hub.listenPort == network.listenPort);
       assert check "hub private key path" (hub.privateKeyFile == "/run/keys/hoenn");
@@ -118,11 +140,12 @@ in {
       assert check "Darwin hub key" ((builtins.head darwin.networking.wg-quick.interfaces.hoenn.peers).publicKey == network.nodes.${network.hub}.publicKey);
       assert check "Darwin resolver" (darwin.environment.etc."resolver/${network.domain}".text == "nameserver ${network.nodes.${network.hub}.address}");
         pkgs.runCommand "wg-hoenn-network-check" {
-          nativeBuildInputs = [pkgs.python3];
+          nativeBuildInputs = [pkgs.conftest];
           inventory = builtins.toJSON network;
           passAsFile = ["inventory"];
         } ''
-          python ${../tests/network.py} "$inventoryPath"
+          conftest verify --policy ${../policy/network}
+          conftest test --policy ${../policy/network} --parser json "$inventoryPath"
           touch "$out"
         '';
   };

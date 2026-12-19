@@ -7,6 +7,7 @@
   hub = network.nodes.${network.hub};
   clients = lib.removeAttrs network.nodes [network.hub];
 in {
+  key = "wg-hoenn.nixosModules.hub";
   imports = [./options.nix];
   wg-hoenn.nodeName = lib.mkDefault network.hub;
   assertions = [

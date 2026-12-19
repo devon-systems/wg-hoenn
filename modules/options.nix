@@ -5,6 +5,7 @@
 }: let
   network = import ../network.nix;
 in {
+  key = "wg-hoenn.modules.options";
   options.wg-hoenn = {
     nodeName = lib.mkOption {
       type = lib.types.enum (builtins.attrNames network.nodes);
