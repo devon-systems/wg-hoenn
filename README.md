@@ -12,7 +12,7 @@ runtime key paths and keep their SOPS configuration and firewall policy.
 - `lib.network`: public network inventory, including `nodes.<name>.address` and `publicKey`.
 - `nixosModules.default` and `nixosModules.client`: client interface and split DNS.
 - `nixosModules.hub`: hub interface, client peers, and IPv4 forwarding.
-- `nixosModules.lan`: direct LAN routing support alongside Tailscale. Import alongside the client module.
+- `nixosModules.lan`: direct LAN routing support alongside Tailscale. Imports the client module.
 - `darwinModules.default`: client interface and the macOS domain resolver.
 
 The modules use the consumer's package set. The flake's nixpkgs and nix-darwin

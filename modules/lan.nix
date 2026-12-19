@@ -7,6 +7,8 @@
   network = import ../network.nix;
   interface = config.networking.wireguard.interfaces.hoenn;
 in {
+  key = "wg-hoenn.nixosModules.lan";
+  imports = [./client.nix];
   networking.wireguard.interfaces.hoenn = {
     listenPort = lib.mkDefault network.listenPort;
     fwMark = "51821";

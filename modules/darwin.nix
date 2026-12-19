@@ -8,6 +8,7 @@
   hub = network.nodes.${network.hub};
   privateKey = config.wg-hoenn.privateKeyFile;
 in {
+  key = "wg-hoenn.darwinModules.default";
   imports = [./options.nix];
   assertions = [
     {
