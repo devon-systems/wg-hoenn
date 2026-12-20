@@ -46,5 +46,13 @@ _: {
         ast-grep scan --config policy/ast-grep/sgconfig.yml flake.nix network.nix modules nix
         touch "$out"
       '';
+
+    checks.renovate-config =
+      pkgs.runCommand "renovate-config" {
+        nativeBuildInputs = [pkgs.check-jsonschema];
+      } ''
+        check-jsonschema --builtin-schema vendor.renovate ${../renovate.json}
+        touch "$out"
+      '';
   };
 }
