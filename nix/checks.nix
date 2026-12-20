@@ -41,11 +41,12 @@
       ];
     }).config;
   darwin = evaluateDarwin "verdanturf" "/run/keys/hoenn";
-  lan =
-    (evaluate "mauville" {
-      imports = [self.nixosModules.client self.nixosModules.lan];
-    }).networking.wireguard.interfaces.hoenn;
-  lanOnly = (evaluate "mauville" self.nixosModules.lan).networking.wireguard.interfaces.hoenn;
+  lanCfg = evaluate "mauville" {
+    imports = [self.nixosModules.client self.nixosModules.lan];
+  };
+  lan = lanCfg.networking.wireguard.interfaces.hoenn;
+  lanOnlyCfg = evaluate "mauville" self.nixosModules.lan;
+  lanOnly = lanOnlyCfg.networking.wireguard.interfaces.hoenn;
   dedupClient =
     (evaluate "mauville" {
       imports = [self.nixosModules.default self.nixosModules.client self.nixosModules.lan];
@@ -120,11 +121,14 @@ in {
           assert check "Darwin accepts hub role" (hasFailure "The Hoenn hub requires NixOS." (evaluateDarwin network.hub "/run/keys/hoenn"));
           assert check "valid roles rejected" (validRole darwin && validRole (evaluate network.hub self.nixosModules.hub) && lib.all (name: validRole (evaluate name self.nixosModules.client)) clientNames);
           assert check "LAN defaults" (lan.listenPort == network.listenPort && lan.fwMark == "51821");
-          assert check "LAN DNS setup" (lib.hasInfix "resolvectl dns hoenn" lan.postSetup);
+          assert check "LAN DNS setup" (
+            lib.any (lib.hasInfix "resolvectl dns hoenn") lanCfg.systemd.services.wireguard-hoenn-dns.serviceConfig.ExecStart
+            && lib.elem "systemd-resolved.service" lanCfg.systemd.services.wireguard-hoenn-dns.partOf
+          );
           assert check "LAN setup" (lib.hasInfix "rule add priority 5201 fwmark 51821 lookup main suppress_prefixlength 0" lan.postSetup);
           assert check "LAN cleanup" (lib.hasInfix "rule del priority 5201 fwmark 51821 lookup main suppress_prefixlength 0" lan.postShutdown);
           assert check "LAN overrides" (overriddenLan.listenPort == 51822 && lib.hasInfix "fwmark 12345" overriddenLan.postSetup && lib.hasInfix "fwmark 12345" overriddenLan.postShutdown);
-          assert check "LAN standalone imports client" (lanOnly.ips == ["${network.nodes.mauville.address}/${toString network.prefixLength}"] && lib.length lanOnly.peers == 1 && lib.hasInfix "resolvectl dns hoenn" lanOnly.postSetup && lib.hasInfix "rule add priority 5201 fwmark 51821" lanOnly.postSetup);
+          assert check "LAN standalone imports client" (lanOnly.ips == ["${network.nodes.mauville.address}/${toString network.prefixLength}"] && lib.length lanOnly.peers == 1 && lib.any (lib.hasInfix "resolvectl dns hoenn") lanOnlyCfg.systemd.services.wireguard-hoenn-dns.serviceConfig.ExecStart && lib.hasInfix "rule add priority 5201 fwmark 51821" lanOnly.postSetup);
           assert check "client module deduplicates" (lib.length dedupClient.peers == 1 && lib.length dedupClient.ips == 1);
           assert check "Darwin module deduplicates" (lib.length dedupDarwin.networking.wg-quick.interfaces.hoenn.peers == 1);
           assert check "hub address" (hub.ips == ["${network.nodes.${network.hub}.address}/${toString network.prefixLength}"]);

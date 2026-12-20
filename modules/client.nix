@@ -18,11 +18,6 @@ in {
   networking.wireguard.interfaces.hoenn = {
     ips = ["${node.address}/${toString network.prefixLength}"];
     privateKeyFile = config.wg-hoenn.privateKeyFile;
-    postSetup = ''
-      ${pkgs.systemd}/bin/resolvectl dns hoenn ${hub.address}
-      ${pkgs.systemd}/bin/resolvectl domain hoenn ~${network.domain}
-      ${pkgs.systemd}/bin/resolvectl default-route hoenn false
-    '';
     peers = [
       {
         allowedIPs = [network.subnet];
@@ -34,4 +29,20 @@ in {
   };
   services.resolved.enable = true;
   systemd.services.wireguard-hoenn.after = ["systemd-resolved.service"];
+  systemd.services.wireguard-hoenn-dns = {
+    description = "Configure split DNS for the Hoenn WireGuard interface";
+    after = ["wireguard-hoenn.service" "systemd-resolved.service"];
+    bindsTo = ["wireguard-hoenn.service"];
+    partOf = ["systemd-resolved.service"];
+    wantedBy = ["wireguard-hoenn.service" "systemd-resolved.service"];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = [
+        "${pkgs.systemd}/bin/resolvectl dns hoenn ${hub.address}"
+        "${pkgs.systemd}/bin/resolvectl domain hoenn ~${network.domain}"
+        "${pkgs.systemd}/bin/resolvectl default-route hoenn false"
+      ];
+    };
+  };
 }
