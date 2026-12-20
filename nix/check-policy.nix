@@ -27,8 +27,9 @@ _: {
         nativeBuildInputs = [pkgs.conftest pkgs.zizmor];
       } ''
         cd ${ciPolicySource}
+        shopt -s nullglob
         conftest verify --policy policy/ci
-        conftest test --combine --policy policy/ci .github/workflows/*.yml
+        conftest test --combine --policy policy/ci .github/workflows/*.{yml,yaml}
         zizmor --offline .github/workflows
         touch "$out"
       '';
