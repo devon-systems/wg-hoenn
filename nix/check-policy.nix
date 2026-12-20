@@ -2,10 +2,8 @@ _: {
   perSystem = {
     lib,
     pkgs,
-    system,
     ...
   }: let
-    isLinux = lib.hasSuffix "-linux" system;
     ciPolicySource = lib.fileset.toSource {
       root = ../.;
       fileset = lib.fileset.unions [
@@ -26,14 +24,12 @@ _: {
   in {
     checks.ci-policy =
       pkgs.runCommand "ci-policy" {
-        nativeBuildInputs =
-          [pkgs.conftest]
-          ++ lib.optional isLinux pkgs.zizmor;
+        nativeBuildInputs = [pkgs.conftest pkgs.zizmor];
       } ''
         cd ${ciPolicySource}
         conftest verify --policy policy/ci
         conftest test --combine --policy policy/ci .github/workflows/*.yml
-        ${lib.optionalString isLinux "zizmor --offline .github/workflows"}
+        zizmor --offline .github/workflows
         touch "$out"
       '';
 
