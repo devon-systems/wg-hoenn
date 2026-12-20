@@ -80,8 +80,7 @@ rather than copying addresses or public keys.
 
 ## Development
 
-Enter `nix develop`, or enable direnv with `direnv allow`. See [STYLE.md](STYLE.md)
-for repository architecture and Nix module style conventions. Run:
+Enter `nix develop`, or enable direnv with `direnv allow`. Run:
 
 ```sh
 just fmt
