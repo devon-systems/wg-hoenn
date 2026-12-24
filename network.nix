@@ -18,6 +18,11 @@ in {
       publicKey = "29RtxCYyoSHJPia4cjsUNOokG0XCzsS7pnB71al4AiE=";
     };
 
+    slateport = {
+      address = "10.254.1.13";
+      publicKey = "5/LAjKIo6HJH1vjNcRjCJQKl+U85Y3TBsOgQss/6nzk=";
+    };
+
     sunnyshore = {
       address = "10.254.1.1";
       publicKey = "vinYIK2laJ19yVMlw6iB5lb9+wY8ZBrM+Y4nrBmMxxQ=";
