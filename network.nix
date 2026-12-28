@@ -28,6 +28,11 @@ in {
       publicKey = "PuVsAOenhXDkkuN+oxssnSP0y3Flov8YKJk4vaDBkhY=";
     };
 
+    mossdeep = {
+      address = "10.254.1.15";
+      publicKey = "knRFNltRaiDPVEjqHSQ2xNG7rmw+AQ+NonjgDVhzd3Y=";
+    };
+
     sunnyshore = {
       address = "10.254.1.1";
       publicKey = "vinYIK2laJ19yVMlw6iB5lb9+wY8ZBrM+Y4nrBmMxxQ=";
