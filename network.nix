@@ -23,11 +23,6 @@ in {
       publicKey = "5/LAjKIo6HJH1vjNcRjCJQKl+U85Y3TBsOgQss/6nzk=";
     };
 
-    pacifidlog = {
-      address = "10.254.1.14";
-      publicKey = "PuVsAOenhXDkkuN+oxssnSP0y3Flov8YKJk4vaDBkhY=";
-    };
-
     mossdeep = {
       address = "10.254.1.15";
       publicKey = "knRFNltRaiDPVEjqHSQ2xNG7rmw+AQ+NonjgDVhzd3Y=";
